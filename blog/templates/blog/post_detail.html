@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ post.title }}</title>
+</head>
+<body>
+    <a href="{% url 'post_list' %}">Back to homepage</a>
+
+    {% if user == post.author %}
+        <a href="{% url 'post_edit' pk=post.pk %}">Edit Post</a>
+
+        {% if not post.published_date %}
+            <form method="POST" action="{% url 'post_publish' pk=post.pk %}">
+                {% csrf_token %}
+                <button type="submit">Publish</button>
+            </form>
+        {% endif %}
+
+        <form method="POST" action="{% url 'post_remove' pk=post.pk %}">
+            {% csrf_token %}
+            <button type="submit">Delete Post</button>
+        </form>
+    {% endif %}
+
+    <h1>{{ post.title }}</h1>
+
+    {% if post.published_date %}
+        <p>{{ post.published_date }}</p>
+    {% else %}
+        <p>Unpublished Draft</p>
+    {% endif %}
+
+    <p>{{ post.text|linebreaksbr }}</p>
+
+    <hr>
+    <h2>Comments</h2>
+
+    {% if post.published_date %}
+        <a href="{% url 'add_comment_to_post' pk=post.pk %}">
+            Add Comment
+        </a>
+    {% endif %}
+
+    {% for comment in post.comments.all %}
+        {% if comment.approved_comment or user == post.author %}
+            <article>
+                <strong>{{ comment.author }}</strong>
+                <p>{{ comment.created_date }}</p>
+                <p>{{ comment.text|linebreaksbr }}</p>
+
+                {% if user == post.author %}
+                    {% if not comment.approved_comment %}
+                        <p>Pending Approval</p>
+
+                        <form method="POST" action="{% url 'comment_approve' pk=comment.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Approve</button>
+                        </form>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'comment_remove' pk=comment.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">Delete Comment</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% endif %}
+    {% empty %}
+        <p>No comments yet.</p>
+    {% endfor %}
+</body>
+</html>

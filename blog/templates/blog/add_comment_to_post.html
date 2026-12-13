@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Comment</title>
+</head>
+<body>
+    <a href="{% url 'post_list' %}">Back to homepage</a>
+
+    <h1>New Comment</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Send Comment</button>
+    </form>
+</body>
+</html>

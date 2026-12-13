@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Drafts</title>
+</head>
+<body>
+    <a href="{% url 'post_list' %}">Back to homepage</a>
+
+    <h1>My Drafts</h1>
+
+    {% for post in posts %}
+        <article>
+            <h2>
+                <a href="{% url 'post_detail' pk=post.pk %}">
+                    {{ post.title }}
+                </a>
+            </h2>
+
+            <p>Created: {{ post.created_date }}</p>
+            <p>{{ post.text|truncatewords:30 }}</p>
+        </article>
+    {% empty %}
+        <p>No drafts available.</p>
+    {% endfor %}
+</body>
+</html>
